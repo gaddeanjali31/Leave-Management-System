@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave Management System</title>
+  <style>
+    /* Google Font */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    /* ---------- GLOBAL STYLES ---------- */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f6d365, #fda085);
+      margin: 0;
+      padding: 0;
+      color: #2f3640;
+      min-height: 100vh;
+      background-attachment: fixed;
+    }
+
+    /* ---------- NAVBAR ---------- */
+    .navbar {
+      background: linear-gradient(90deg, #9b59b6, #3498db);
+      color: #fff;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .navbar h2 {
+      margin: 0;
+      font-size: 1.6em;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .nav-buttons button {
+      background: #fff;
+      color: #2f3640;
+      border: none;
+      margin-left: 10px;
+      padding: 8px 18px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .nav-buttons button:hover {
+      background: #2f3640;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    /* ---------- SECTION CONTAINERS ---------- */
+    .section {
+      display: none;
+      padding: 30px;
+      max-width: 950px;
+      margin: 40px auto;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(8px);
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h3 {
+      color: #2f3640;
+      border-left: 6px solid #3498db;
+      padding-left: 10px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    /* ---------- FORM STYLING ---------- */
+    form label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 600;
+      color: #353b48;
+    }
+
+    form input, form textarea {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 2px solid #dcdde1;
+      transition: border-color 0.3s ease, box-shadow 0.3s;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+
+    form input:focus, form textarea:focus {
+      border-color: #3498db;
+      box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+      outline: none;
+    }
+
+    form button {
+      margin-top: 20px;
+      background: linear-gradient(90deg, #f39c12, #f1c40f);
+      color: white;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 30px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      width: 160px;
+      box-shadow: 0 5px 15px rgba(241, 196, 15, 0.4);
+    }
+
+    form button:hover {
+      background: linear-gradient(90deg, #f1c40f, #e67e22);
+      transform: scale(1.05);
+    }
+
+    /* ---------- TABLE STYLES ---------- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    table thead {
+      background: linear-gradient(90deg, #00b894, #00cec9);
+      color: white;
+    }
+
+    table th, table td {
+      border: 1px solid #f1f2f6;
+      padding: 12px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    table tbody tr:nth-child(even) {
+      background: #f7f1e3;
+    }
+
+    table tbody tr:nth-child(odd) {
+      background: #fefefe;
+    }
+
+    table tbody tr:hover {
+      background: #dff9fb;
+      transition: background 0.3s ease;
+    }
+
+    /* ---------- BADGES ---------- */
+    .badge {
+      padding: 6px 12px;
+      border-radius: 25px;
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .badge.Pending {
+      background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+    }
+
+    .badge.Approved {
+      background: linear-gradient(45deg, #00b894, #55efc4);
+    }
+
+    .badge.Rejected {
+      background: linear-gradient(45deg, #e74c3c, #c0392b);
+    }
+
+    /* ---------- ADMIN BUTTONS ---------- */
+    .admin-btn {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      color: white;
+      margin: 2px;
+      font-weight: 600;
+      transition: all 0.2s ease-in;
+    }
+
+    .approve {
+      background: linear-gradient(45deg, #00b894, #55efc4);
+      box-shadow: 0 2px 8px rgba(0, 184, 148, 0.3);
+    }
+
+    .reject {
+      background: linear-gradient(45deg, #e74c3c, #c0392b);
+      box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+    }
+
+    .admin-btn:hover {
+      transform: scale(1.1);
+    }
+
+    /* ---------- NOTIFICATION POPUP ---------- */
+    .notify {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: linear-gradient(45deg, #9b59b6, #3498db);
+      color: white;
+      padding: 15px 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.4s ease;
+      z-index: 999;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .notify.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ---------- RESPONSIVE DESIGN ---------- */
+    @media screen and (max-width: 768px) {
+      .navbar {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .nav-buttons {
+        margin-top: 10px;
+      }
+
+      form button {
+        width: 100%;
+      }
+
+      table {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <h2>🌈 Smart Leave Management</h2>
+    <div class="nav-buttons">
+      <button onclick="showSection('apply')">Apply Leave</button>
+      <button onclick="showSection('history')">Leave History</button>
+      <button onclick="showAdminLogin()">Admin</button>
+    </div>
+  </nav>
+
+  <!-- Apply Leave Section -->
+  <section id="apply" class="section active">
+    <h3>Apply for Leave</h3>
+    <form id="leaveForm">
+      <label>Name:</label>
+      <input type="text" id="name" required>
+      <label>Start Date:</label>
+      <input type="date" id="startDate" required>
+      <label>End Date:</label>
+      <input type="date" id="endDate" required>
+      <label>Reason:</label>
+      <textarea id="reason" rows="3" required></textarea>
+      <button type="submit">Submit</button>
+    </form>
+  </section>
+
+  <!-- Leave History Section -->
+  <section id="history" class="section">
+    <h3>Leave History</h3>
+    <table id="historyTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Start</th>
+          <th>End</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Applied On</th>
+          <th>Balance</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- Admin Login Section -->
+  <section id="adminLogin" class="section">
+    <h3>Admin Login</h3>
+    <form id="loginForm">
+      <label>Username:</label>
+      <input type="text" id="adminUser" required>
+      <label>Password:</label>
+      <input type="password" id="adminPass" required>
+      <button type="submit">Login</button>
+    </form>
+    <p style="margin-top: 15px; color: #7f8c8d; font-size: 14px;">
+      
+    </p>
+  </section>
+
+  <!-- Admin Section -->
+  <section id="admin" class="section">
+    <h3>Admin Dashboard</h3>
+    <table id="adminTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Period</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Applied On</th>
+          <th>Balance</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <script>
+    // ===================== GLOBAL DATA =====================
+    let leaves = [];
+    let balances = {}; // { name: remainingLeaves }
+    const TOTAL_LEAVES = 20;
+
+    // Admin credentials
+    const ADMIN_USERNAME = "admin";
+    const ADMIN_PASSWORD = "1234";
+    let isAdminLoggedIn = false;
+
+    // ===================== SECTION NAVIGATION =====================
+    function showSection(id) {
+      document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (id === 'history') renderHistory();
+      if (id === 'admin') renderAdmin();
+    }
+
+    function showAdminLogin() {
+      document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById("adminLogin").classList.add("active");
+    }
+
+    // ===================== ADMIN LOGIN =====================
+    document.getElementById("loginForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const user = document.getElementById("adminUser").value.trim();
+      const pass = document.getElementById("adminPass").value.trim();
+      
+      if (user === ADMIN_USERNAME && pass === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true;
+        alert("✅ Admin login successful!");
+        showSection("admin");
+      } else {
+        alert("🚫 Invalid username or password!");
+      }
+      e.target.reset();
+    });
+
+    // ===================== APPLY LEAVE =====================
+    document.getElementById("leaveForm").addEventListener("submit", e => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const startDate = new Date(document.getElementById("startDate").value);
+      const endDate = new Date(document.getElementById("endDate").value);
+      const reason = document.getElementById("reason").value.trim();
+
+      if (!name || !startDate || !endDate) return alert("⚠ Please fill all fields!");
+
+      const diffDays = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+      if (diffDays <= 0) return alert("⚠ Invalid date range!");
+
+      // Initialize balance if new employee
+      if (!balances[name]) balances[name] = TOTAL_LEAVES;
+
+      // Check balance
+      if (balances[name] <= 0) {
+        alert(`🚫 Sorry ${name}, you have no leaves left!`);
+        return;
+      }
+
+      const appliedOn = new Date().toLocaleString();
+
+      const newLeave = {
+        id: Date.now(),
+        name,
+        startDate: startDate.toISOString().split('T')[0],
+        endDate: endDate.toISOString().split('T')[0],
+        reason,
+        status: "Pending",
+        days: diffDays,
+        appliedOn
+      };
+
+      leaves.push(newLeave);
+      alert(`✅ Leave request submitted for ${diffDays} day(s).`);
+      e.target.reset();
+    });
+
+    // ===================== RENDER HISTORY =====================
+    function renderHistory() {
+      const tbody = document.querySelector("#historyTable tbody");
+      tbody.innerHTML = "";
+
+      if (leaves.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #95a5a6;">No leave requests yet</td></tr>';
+        return;
+      }
+
+      leaves.forEach(leave => {
+        const balanceLeft = balances[leave.name] ?? TOTAL_LEAVES;
+        tbody.innerHTML += `
+          <tr>
+            <td>${leave.id}</td>
+            <td>${leave.name}</td>
+            <td>${leave.startDate}</td>
+            <td>${leave.endDate}</td>
+            <td>${leave.reason}</td>
+            <td><span class="badge ${leave.status}">${leave.status}</span></td>
+            <td>${leave.appliedOn}</td>
+            <td>${balanceLeft}</td>
+          </tr>
+        `;
+      });
+    }
+
+    // ===================== ADMIN DASHBOARD =====================
+    function renderAdmin() {
+      if (!isAdminLoggedIn) {
+        alert("🔒 Please log in as Admin to access the dashboard.");
+        showAdminLogin();
+        return;
+      }
+
+      const tbody = document.querySelector("#adminTable tbody");
+      tbody.innerHTML = "";
+
+      if (leaves.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #95a5a6;">No leave requests to review</td></tr>';
+        return;
+      }
+
+      leaves.forEach(leave => {
+        const balanceLeft = balances[leave.name] ?? TOTAL_LEAVES;
+        tbody.innerHTML += `
+          <tr>
+            <td>${leave.id}</td>
+            <td>${leave.name}</td>
+            <td>${leave.startDate} → ${leave.endDate} (${leave.days} days)</td>
+            <td>${leave.reason}</td>
+            <td><span class="badge ${leave.status}">${leave.status}</span></td>
+            <td>${leave.appliedOn}</td>
+            <td>${balanceLeft}</td>
+            <td>
+              ${leave.status === 'Pending' ? `
+                <button class="admin-btn approve" onclick="updateStatus(${leave.id}, 'Approved')">Approve</button>
+                <button class="admin-btn reject" onclick="updateStatus(${leave.id}, 'Rejected')">Reject</button>
+              ` : '<span style="color: #95a5a6;">Processed</span>'}
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    // ===================== UPDATE STATUS =====================
+    function updateStatus(id, newStatus) {
+      const leave = leaves.find(l => l.id === id);
+      if (!leave) return;
+
+      // Update status
+      leave.status = newStatus;
+
+      // Deduct leaves only when approved
+      if (newStatus === "Approved") {
+        if (!balances[leave.name]) balances[leave.name] = TOTAL_LEAVES;
+        balances[leave.name] -= leave.days;
+        if (balances[leave.name] < 0) balances[leave.name] = 0;
+
+        sendNotification(`${leave.name}'s ${leave.days}-day leave approved!`);
+      }
+
+      if (newStatus === "Rejected") {
+        sendNotification(`${leave.name}'s leave request was rejected.`);
+      }
+
+      renderAdmin();
+      renderHistory();
+    }
+
+    // ===================== NOTIFICATION =====================
+    function sendNotification(msg) {
+      const box = document.createElement("div");
+      box.className = "notify";
+      box.textContent = msg;
+      document.body.appendChild(box);
+
+      setTimeout(() => box.classList.add("show"), 10);
+      setTimeout(() => {
+        box.classList.remove("show");
+        setTimeout(() => box.remove(), 400);
+      }, 3000);
+    }
+
+    // ===================== INITIAL LOAD =====================
+    showSection('apply');
+  </script>
+</body>
+</html>
